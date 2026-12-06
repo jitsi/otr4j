@@ -15,20 +15,17 @@
  */
 package net.java.otr4j.session;
 
-import java.util.logging.Logger;
-
 import net.java.otr4j.OtrPolicy;
 import net.java.otr4j.OtrPolicyImpl;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author George Politis
  */
-public class SessionImplTest extends junit.framework.TestCase {
-
-	private static Logger logger = Logger.getLogger(SessionImplTest.class
-			.getName());
-
-	public void testMultipleSessions() throws Exception {
+class SessionImplTest {
+    @Test
+    void testMultipleSessions() throws Exception {
 		DummyClient bob1 = new DummyClient("Bob@Wonderland");
 		bob1.setPolicy(new OtrPolicyImpl(OtrPolicy.ALLOW_V2 | OtrPolicy.ALLOW_V3
 				| OtrPolicy.ERROR_START_AKE));
@@ -68,10 +65,10 @@ public class SessionImplTest extends junit.framework.TestCase {
 		alice.send(bob1.getAccount(), msg = "Hello Bob, this new IM software you installed on my PC the other day says we are talking Off-the-Record, what's that supposed to mean?");
 
 		if (msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = bob1.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob2.send(alice.getAccount(), msg = "?OTRv23? Message from another client !");
 
@@ -83,10 +80,10 @@ public class SessionImplTest extends junit.framework.TestCase {
 
 		bob2.send(alice.getAccount(), msg = "This should be encrypted !");
 		if (msg.equals(bob2.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = alice.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob3.send(alice.getAccount(), msg = "?OTRv23? Another message from another client !!");
 		pMsg = alice.pollReceivedMessage();
@@ -97,44 +94,45 @@ public class SessionImplTest extends junit.framework.TestCase {
 
 		bob3.send(alice.getAccount(), msg = "This should be encrypted !");
 		if (msg.equals(bob3.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = alice.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob1.send(alice.getAccount(), msg = "Hey Alice, it means that our communication is encrypted and authenticated.");
 		if (msg.equals(bob1.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = alice.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		alice.send(bob1.getAccount(), msg = "Oh, is that all?");
 		if (msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = bob1.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob1.send(alice.getAccount(), msg = "Actually no, our communication has the properties of perfect forward secrecy and deniable authentication.");
 		if (msg.equals(bob1.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = alice.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		alice.send(bob1.getAccount(), msg = "Oh really?! pouvons-nous parler en français?");
 		if (msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = bob1.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob1.exit();
 		alice.exit();
 	}
 
-	public void testQueryStart() throws Exception {
+    @Test
+    void testQueryStart() throws Exception {
 		DummyClient bob = new DummyClient("Bob@Wonderland");
 		bob.setPolicy(new OtrPolicyImpl(OtrPolicy.ALLOW_V2 | OtrPolicy.ALLOW_V3
 				| OtrPolicy.ERROR_START_AKE));
@@ -161,51 +159,52 @@ public class SessionImplTest extends junit.framework.TestCase {
 
 		if (bob.getSession().getSessionStatus() != SessionStatus.ENCRYPTED
 				|| alice.getSession().getSessionStatus() != SessionStatus.ENCRYPTED)
-			fail("The session is not encrypted.");
+			Assertions.fail("The session is not encrypted.");
 
 		String msg;
 
 		alice.send(bob.getAccount(), msg = "Hello Bob, this new IM software you installed on my PC the other day says we are talking Off-the-Record, what's that supposed to mean?");
 
 		if (msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = bob.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob.send(alice.getAccount(), msg = "Hey Alice, it means that our communication is encrypted and authenticated.");
 		if (msg.equals(bob.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = alice.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		alice.send(bob.getAccount(), msg = "Oh, is that all?");
 		if (msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = bob.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob.send(alice.getAccount(), msg = "Actually no, our communication has the properties of perfect forward secrecy and deniable authentication.");
 		if (msg.equals(bob.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = alice.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		alice.send(bob.getAccount(), msg = "Oh really?! pouvons-nous parler en français?");
 		if (msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = bob.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob.exit();
 		alice.exit();
 	}
 
-	public void testForcedStart() throws Exception {
+    @Test
+    void testForcedStart() throws Exception {
 		DummyClient bob = new DummyClient("Bob@Wonderland");
 		bob.setPolicy(new OtrPolicyImpl(OtrPolicy.ALLOW_V2 | OtrPolicy.ALLOW_V3
 				| OtrPolicy.ERROR_START_AKE));
@@ -230,51 +229,52 @@ public class SessionImplTest extends junit.framework.TestCase {
 
 		if (bob.getSession().getSessionStatus() != SessionStatus.ENCRYPTED
 				|| alice.getSession().getSessionStatus() != SessionStatus.ENCRYPTED)
-			fail("The session is not encrypted.");
+			Assertions.fail("The session is not encrypted.");
 
 		String msg;
 
 		alice.send(bob.getAccount(), msg = "Hello Bob, this new IM software you installed on my PC the other day says we are talking Off-the-Record, what's that supposed to mean?");
 
 		if (msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = bob.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob.send(alice.getAccount(), msg = "Hey Alice, it means that our communication is encrypted and authenticated.");
 		if (msg.equals(bob.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = alice.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		alice.send(bob.getAccount(), msg = "Oh, is that all?");
 		if (msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = bob.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob.send(alice.getAccount(), msg = "Actually no, our communication has the properties of perfect forward secrecy and deniable authentication.");
 		if (msg.equals(bob.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = alice.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		alice.send(bob.getAccount(), msg = "Oh really?! pouvons-nous parler en français?");
 		if (msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been transferred unencrypted.");
+			Assertions.fail("Message has been transferred unencrypted.");
 
 		if (!msg.equals((pMsg = bob.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob.exit();
 		alice.exit();
 	}
 
-	public void testPlaintext() throws Exception {
+    @Test
+    void testPlaintext() throws Exception {
 		DummyClient bob = new DummyClient("Bob@Wonderland");
 		bob.setPolicy(new OtrPolicyImpl(OtrPolicy.ALLOW_V2 | OtrPolicy.ALLOW_V3
 				| OtrPolicy.ERROR_START_AKE));
@@ -295,45 +295,45 @@ public class SessionImplTest extends junit.framework.TestCase {
 
 		if (bob.getSession().getSessionStatus() != SessionStatus.PLAINTEXT
 				|| alice.getSession().getSessionStatus() != SessionStatus.PLAINTEXT)
-			fail("The session is not plaintext.");
+			Assertions.fail("The session is not plaintext.");
 
 		if (!msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been altered (but it shouldn't).");
+			Assertions.fail("Message has been altered (but it shouldn't).");
 
 		if (!msg.equals(pMsg.getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob.send(alice.getAccount(), msg = "Hey Alice, it means that our communication is encrypted and authenticated.");
 
 		if (!msg.equals(bob.getConnection().getSentMessage()))
-			fail("Message has been altered (but it shouldn't).");
+			Assertions.fail("Message has been altered (but it shouldn't).");
 
 		if (!msg.equals((pMsg = alice.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		alice.send(bob.getAccount(), msg = "Oh, is that all?");
 
 		if (!msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been altered (but it shouldn't).");
+			Assertions.fail("Message has been altered (but it shouldn't).");
 
 		if (!msg.equals((pMsg = bob.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob.send(alice.getAccount(), msg = "Actually no, our communication has the properties of perfect forward secrecy and deniable authentication.");
 
 		if (!msg.equals(bob.getConnection().getSentMessage()))
-			fail("Message has been altered (but it shouldn't).");
+			Assertions.fail("Message has been altered (but it shouldn't).");
 
 		if (!msg.equals((pMsg = alice.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		alice.send(bob.getAccount(), msg = "Oh really?! pouvons-nous parler en français?");
 
 		if (!msg.equals(alice.getConnection().getSentMessage()))
-			fail("Message has been altered (but it shouldn't).");
+			Assertions.fail("Message has been altered (but it shouldn't).");
 
 		if (!msg.equals((pMsg = bob.pollReceivedMessage()).getContent()))
-			fail("Received message is different from the sent message.");
+			Assertions.fail("Received message is different from the sent message.");
 
 		bob.exit();
 		alice.exit();

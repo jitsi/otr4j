@@ -1,6 +1,7 @@
 package net.java.otr4j.crypto;
 
 import org.bouncycastle.crypto.BufferedBlockCipher;
+import org.bouncycastle.crypto.DefaultBufferedBlockCipher;
 import org.bouncycastle.crypto.InvalidCipherTextException;
 import org.bouncycastle.crypto.engines.AESEngine;
 import org.bouncycastle.crypto.modes.SICBlockCipher;
@@ -30,7 +31,7 @@ final class OtrCryptoEngineImplBC {
     }
 
     static byte[] aesDecrypt(byte[] key, byte[] ctr, byte[] b) throws OtrCryptoException {
-        BufferedBlockCipher bufSicAesDec = new BufferedBlockCipher(new SICBlockCipher(new AESEngine()));
+        BufferedBlockCipher bufSicAesDec = new DefaultBufferedBlockCipher(SICBlockCipher.newInstance(AESEngine.newInstance()));
 
         // Create initial counter value 0.
         if (ctr == null)
@@ -47,7 +48,7 @@ final class OtrCryptoEngineImplBC {
     }
 
     static byte[] aesEncrypt(byte[] key, byte[] ctr, byte[] b) throws OtrCryptoException {
-        BufferedBlockCipher bufSicAesEnc = new BufferedBlockCipher(new SICBlockCipher(new AESEngine()));
+        BufferedBlockCipher bufSicAesEnc = new DefaultBufferedBlockCipher(SICBlockCipher.newInstance(AESEngine.newInstance()));
 
         // Create initial counter value 0.
         if (ctr == null)

@@ -15,23 +15,21 @@
  */
 package net.java.otr4j.session;
 
-import java.security.KeyPair;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Queue;
-import java.util.logging.Logger;
-
 import net.java.otr4j.OtrEngineHost;
 import net.java.otr4j.OtrException;
 import net.java.otr4j.OtrPolicy;
 import net.java.otr4j.crypto.OtrCryptoEngineImpl;
 import net.java.otr4j.crypto.OtrCryptoException;
 
+import java.security.KeyPair;
+import java.util.LinkedList;
+import java.util.Queue;
+import java.util.logging.Logger;
+
 /**
  * @author George Politis
  */
-public class DummyClient {
-
+class DummyClient {
 	private static final Logger logger = Logger.getLogger(SessionImplTest.class.getName());
 	private final String account;
 	private Session session;
@@ -74,7 +72,7 @@ public class DummyClient {
 			session.endSession();
 	}
 
-	public void receive(String sender, String s) throws OtrException {
+	public void receive(String sender, String s) {
 		this.processor.enqueue(sender, s);
 	}
 
@@ -106,6 +104,7 @@ public class DummyClient {
 				try {
 					processedMsgs.wait(1000);
 				} catch (InterruptedException ignored) {
+					// ignore
 				}
 			}
 
@@ -178,46 +177,41 @@ public class DummyClient {
 		}
 
 		@Override
-		public void smpError(SessionID sessionID, int tlvType, boolean cheated)
-				throws OtrException {
+		public void smpError(SessionID sessionID, int tlvType, boolean cheated) {
 			logger.severe("SM verification error with user: " + sessionID);
 		}
 
 		@Override
-		public void smpAborted(SessionID sessionID) throws OtrException {
+		public void smpAborted(SessionID sessionID) {
 			logger.severe("SM verification has been aborted by user: "
 					+ sessionID);
 		}
 
 		@Override
-		public void finishedSessionMessage(SessionID sessionID, String msgText) throws OtrException {
+		public void finishedSessionMessage(SessionID sessionID, String msgText) {
 			logger.severe("SM session was finished. You shouldn't send messages to: "
 					+ sessionID);
 		}
 
 		@Override
-		public void requireEncryptedMessage(SessionID sessionID, String msgText)
-				throws OtrException {
+		public void requireEncryptedMessage(SessionID sessionID, String msgText) {
 			logger.severe("Message can't be sent while encrypted session is not established: "
 					+ sessionID);
 		}
 
 		@Override
-		public void unreadableMessageReceived(SessionID sessionID)
-				throws OtrException {
+		public void unreadableMessageReceived(SessionID sessionID) {
 			logger.warning("Unreadable message received from: " + sessionID);
 		}
 
 		@Override
-		public void unencryptedMessageReceived(SessionID sessionID, String msg)
-				throws OtrException {
+		public void unencryptedMessageReceived(SessionID sessionID, String msg) {
 			logger.warning("Unencrypted message received: " + msg + " from "
 					+ sessionID);
 		}
 
 		@Override
-		public void showError(SessionID sessionID, String error)
-				throws OtrException {
+		public void showError(SessionID sessionID, String error) {
 			logger.severe("IM shows error to user: " + error);
 		}
 

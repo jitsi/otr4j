@@ -15,27 +15,28 @@
  */
 package net.java.otr4j.session;
 
+import net.java.otr4j.OtrEngineHost;
+import net.java.otr4j.OtrPolicy;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.regex.Pattern;
 
-import net.java.otr4j.OtrEngineHost;
-import net.java.otr4j.OtrPolicy;
-
-import org.apache.commons.lang3.RandomStringUtils;
-import org.junit.Assert;
-import org.junit.Test;
-import org.mockito.Mockito;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Tests for OTR Fragmenter.
- *
  * TODO substitute nice compact mock for elaborate OtrPolicy implementations
  *
  * @author Danny van Heumen
  */
-public class OtrFragmenterTest {
+class OtrFragmenterTest {
 
 	private static final OtrPolicy POLICY_V23 = new OtrPolicy() {
 
@@ -259,253 +260,254 @@ public class OtrFragmenterTest {
 
 	private static final String specV2MessageFull = "?OTR:AAEDAAAAAQAAAAEAAADAVf3Ei72ZgFeKqWvLMnuVPVCwxktsOZ1QdjeLp6jn62mCVtlY9nS6sRkecpjuLYHRxyTdRu2iEVtSsjZqK55ovZ35SfkOPHeFYa9BIuxWi9djHMVKQ8KOVGAVLibjZ6P8LreDSKtWDv9YQjIEnkwFVGCPfpBq2SX4VTQfJAQXHggR8izKxPvluXUdG9rIPh4cac98++VLdIuFMiEXjUIoTX2rEzunaCLMy0VIfowlRsgsKGrwhCCv7hBWyglbzwz+AAAAAAAAAAQAAAF2SOrJvPUerB9mtf4bqQDFthfoz/XepysnYuReHHEXKe+BFkaEoMNGiBl4TCLZx72DvmZwKCewWRH1+W66ggrXKw2VdVl+vLsmzxNyWChGLfBTL5/3SUF09BfmCEl03Ckk7htAgyAQcBf90RJznZndv7HwVAi3syupi0sQDdOKNPyObR5FRtqyqudttWmSdmGCGFcZ/fZqxQNsHB8QuYaBiGL7CDusES+wwfn8Q7BGtoJzOPDDx6KyIyox/flPx2DZDJIZrMz9b0V70a9kqKLo/wcGhvHO6coCyMxenBAacLJ1DiINLKoYOoJTM7zcxsGnvCxaDZCvsmjx3j8Yc5r3i3ylllCQH2/lpr/xCvXFarGtG7+wts+UqstS9SThLBQ9Ojq4oPsX7HBHKvq19XU3/ChIgWMy+bczc5gpkC/eLAIGfJ0D5DJsl68vMXSmCoFK0HTwzzNa7lnZK4IutYPBNBCv0pWORQqDpskEz96YOGyB8+gtpFgCrkuV1bSB9SRVmEBfDtKPQFhKowAAAAA=.";
 
-	private static final String[] specV2MessageParts318 = new String[] {
+	private static final String[] specV2MessageParts318 = {
 		"?OTR,1,3,?OTR:AAEDAAAAAQAAAAEAAADAVf3Ei72ZgFeKqWvLMnuVPVCwxktsOZ1QdjeLp6jn62mCVtlY9nS6sRkecpjuLYHRxyTdRu2iEVtSsjZqK55ovZ35SfkOPHeFYa9BIuxWi9djHMVKQ8KOVGAVLibjZ6P8LreDSKtWDv9YQjIEnkwFVGCPfpBq2SX4VTQfJAQXHggR8izKxPvluXUdG9rIPh4cac98++VLdIuFMiEXjUIoTX2rEzunaCLMy0VIfowlRsgsKGrwhCCv7hBWyglbzwz+AAAAAAAAAAQAAAF2SOr,",
 		"?OTR,2,3,JvPUerB9mtf4bqQDFthfoz/XepysnYuReHHEXKe+BFkaEoMNGiBl4TCLZx72DvmZwKCewWRH1+W66ggrXKw2VdVl+vLsmzxNyWChGLfBTL5/3SUF09BfmCEl03Ckk7htAgyAQcBf90RJznZndv7HwVAi3syupi0sQDdOKNPyObR5FRtqyqudttWmSdmGCGFcZ/fZqxQNsHB8QuYaBiGL7CDusES+wwfn8Q7BGtoJzOPDDx6KyIyox/flPx2DZDJIZrMz9b0V70a9kqKLo/wcGhvHO6coCyMxenBAacLJ1DiI,",
 		"?OTR,3,3,NLKoYOoJTM7zcxsGnvCxaDZCvsmjx3j8Yc5r3i3ylllCQH2/lpr/xCvXFarGtG7+wts+UqstS9SThLBQ9Ojq4oPsX7HBHKvq19XU3/ChIgWMy+bczc5gpkC/eLAIGfJ0D5DJsl68vMXSmCoFK0HTwzzNa7lnZK4IutYPBNBCv0pWORQqDpskEz96YOGyB8+gtpFgCrkuV1bSB9SRVmEBfDtKPQFhKowAAAAA=.,"
 	};
 
-	@Test(expected = NullPointerException.class)
-	public void testNullPolicyConstruction() {
+	@Test
+    void testNullPolicyConstruction() {
 		FragmenterInstructions instructions = new FragmenterInstructions(2, 100);
-		new OtrFragmenter(null, host(instructions));
-	}
-
-	@Test(expected = NullPointerException.class)
-	public void testNullHostConstruction() {
-		Session session = createSessionMock(null, 0, 0);
-		new OtrFragmenter(session, null);
+		var host = host(instructions);
+		assertThrows(NullPointerException.class, () -> new OtrFragmenter(null, host));
 	}
 
 	@Test
-	public void testConstruction() {
+    void testNullHostConstruction() {
+		Session session = createSessionMock(null, 0, 0);
+		assertThrows(NullPointerException.class, () -> new OtrFragmenter(session, null));
+	}
+
+	@Test
+    void testConstruction() {
 		Session session = createSessionMock(null, 0, 0);
 		FragmenterInstructions instructions = new FragmenterInstructions(2, 100);
-		new OtrFragmenter(session, host(instructions));
+		assertDoesNotThrow(() ->new OtrFragmenter(session, host(instructions)));
 	}
 	
 	@Test
-	public void testGetHost() {
+    void testGetHost() {
 		Session session = createSessionMock(null, 0, 0);
 		FragmenterInstructions instructions = new FragmenterInstructions(2, 100);
 		OtrEngineHost host = host(instructions);
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
-		Assert.assertSame(host, fragmenter.getHost());
+		Assertions.assertSame(host, fragmenter.getHost());
 	}
 
 	@Test
-	public void testFragmentNullInstructionsCompute() throws IOException {
+    void testFragmentNullInstructionsCompute() throws IOException {
 		final OtrEngineHost host = Mockito.mock(OtrEngineHost.class);
 		Mockito.when(host.getFragmenterInstructions(Mockito.nullable(SessionID.class))).thenReturn(null);
 		final String message = "Some message that shouldn't be fragmented.";
 		
 		final OtrFragmenter fragmenter = new OtrFragmenter(this.createSessionMock(POLICY_V3, 0, 0), host);
 		final int number = fragmenter.numberOfFragments(message);
-		Assert.assertEquals(1, number);
+		Assertions.assertEquals(1, number);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
 	@Test
-	public void testFragmentNullInstructionsFragment() throws IOException {
+    void testFragmentNullInstructionsFragment() throws IOException {
 		final OtrEngineHost host = Mockito.mock(OtrEngineHost.class);
 		Mockito.when(host.getFragmenterInstructions(Mockito.nullable(SessionID.class))).thenReturn(null);
 		final String message = "Some message that shouldn't be fragmented.";
 		
 		final OtrFragmenter fragmenter = new OtrFragmenter(this.createSessionMock(POLICY_V3, 0, 0), host);
 		final String[] fragments = fragmenter.fragment(message);
-		Assert.assertArrayEquals(new String[] {message}, fragments);
+		Assertions.assertArrayEquals(new String[] {message}, fragments);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
 	@Test
-	public void testUnlimitedSizedFragmentToSingleMessage() throws IOException {
+    void testUnlimitedSizedFragmentToSingleMessage() throws IOException {
 		final Session session = createSessionMock(POLICY_V3, 0, 0);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, -1);
 		final OtrEngineHost host = host(instructions);
 		
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
 		String[] msg = fragmenter.fragment(specV3MessageFull);
-		Assert.assertArrayEquals(new String[] {specV3MessageFull}, msg);
+		Assertions.assertArrayEquals(new String[] {specV3MessageFull}, msg);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
 	@Test
-	public void testUnlimitedSizedFragmentToSingleMessageV2() throws IOException {
+    void testUnlimitedSizedFragmentToSingleMessageV2() throws IOException {
 		final Session session = createSessionMock(POLICY_V2, 0, 0);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, -1);
 		final OtrEngineHost host = host(instructions);
 		
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
 		String[] msg = fragmenter.fragment(specV2MessageFull);
-		Assert.assertArrayEquals(new String[] {specV2MessageFull}, msg);
+		Assertions.assertArrayEquals(new String[] {specV2MessageFull}, msg);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
 	@Test
-	public void testLargeEnoughFragmentToSingleMessage() throws IOException {
+    void testLargeEnoughFragmentToSingleMessage() throws IOException {
 		final Session session = createSessionMock(POLICY_V3, 0, 0);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, 354);
 		final OtrEngineHost host = host(instructions);
 		
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
 		String[] msg = fragmenter.fragment(specV3MessageFull);
-		Assert.assertArrayEquals(new String[] {specV3MessageFull}, msg);
+		Assertions.assertArrayEquals(new String[] {specV3MessageFull}, msg);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
 	@Test
-	public void testLargeEnoughFragmentToSingleMessageV2() throws IOException {
+    void testLargeEnoughFragmentToSingleMessageV2() throws IOException {
 		final Session session = createSessionMock(POLICY_V2, 0, 0);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, 830);
 		final OtrEngineHost host = host(instructions);
 		
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
 		String[] msg = fragmenter.fragment(specV2MessageFull);
-		Assert.assertArrayEquals(new String[] {specV2MessageFull}, msg);
+		Assertions.assertArrayEquals(new String[] {specV2MessageFull}, msg);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
 	@Test
-	public void testCalculateNumberOfFragmentsUnlimitedSize() throws IOException {
+    void testCalculateNumberOfFragmentsUnlimitedSize() throws IOException {
 		final Session session = createSessionMock(POLICY_V3, 0, 0);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, -1);
 		final OtrEngineHost host = host(instructions);
 		
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
 		int num = fragmenter.numberOfFragments(specV3MessageFull);
-		Assert.assertEquals(1, num);
+		Assertions.assertEquals(1, num);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
 	@Test
-	public void testCalculateNumberOfFragmentsLargeEnoughSize() throws IOException {
+    void testCalculateNumberOfFragmentsLargeEnoughSize() throws IOException {
 		final Session session = createSessionMock(POLICY_V3, 0, 0);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, 1000);
 		final OtrEngineHost host = host(instructions);
 		
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
 		int num = fragmenter.numberOfFragments(specV3MessageFull);
-		Assert.assertEquals(1, num);
+		Assertions.assertEquals(1, num);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
 	@Test
-	public void testCalculateNumberOfFragmentsNumFragmentsSmallFragmentSize() throws IOException {
+    void testCalculateNumberOfFragmentsNumFragmentsSmallFragmentSize() throws IOException {
 		final Session session = createSessionMock(POLICY_V3, 0, 0);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, 199);
 		final OtrEngineHost host = host(instructions);
 
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
 		int num = fragmenter.numberOfFragments(specV3MessageFull);
-		Assert.assertEquals(3, num);
+		Assertions.assertEquals(3, num);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
 	@Test
-	public void testCalculateNumberOfFragmentsNumFragmentsSmallFragmentSize2() throws IOException {
+    void testCalculateNumberOfFragmentsNumFragmentsSmallFragmentSize2() throws IOException {
 		final Session session = createSessionMock(POLICY_V3, 0, 0);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, 80);
 		final OtrEngineHost host = host(instructions);
 
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
 		int num = fragmenter.numberOfFragments(specV3MessageFull);
-		Assert.assertEquals(9, num);
+		Assertions.assertEquals(9, num);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
-	@Test(expected = IOException.class)
-	public void testFragmentSizeTooSmallForOverhead() throws IOException {
+	@Test
+    void testFragmentSizeTooSmallForOverhead() {
 		final Session session = createSessionMock(POLICY_V3, 0, 0);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, 35);
 		final OtrEngineHost host = host(instructions);
 
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
-		fragmenter.numberOfFragments(specV3MessageFull);
+		assertThrows(IOException.class, () -> fragmenter.numberOfFragments(specV3MessageFull));
 	}
 	
-	@Test(expected = IOException.class)
-	public void testFragmentSizeTooSmallForPayload() throws IOException {
+	@Test
+    void testFragmentSizeTooSmallForPayload() {
 		Session session = createSessionMock(POLICY_V3, 0, 0);
 		FragmenterInstructions instructions = new FragmenterInstructions(-1,
 				OtrFragmenter.computeHeaderV3Size());
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host(instructions));
-		fragmenter.numberOfFragments(specV3MessageFull);
-	}
-
-	@Test(expected = IOException.class)
-	public void testNumFragmentsTooLimited() throws IOException {
-		Session session = createSessionMock(POLICY_V3, 0, 0);
-		FragmenterInstructions instructions = new FragmenterInstructions(2, 100);
-		OtrFragmenter fragmenter = new OtrFragmenter(session, host(instructions));
-		fragmenter.fragment(specV3MessageFull);
+		assertThrows(IOException.class, () -> fragmenter.numberOfFragments(specV3MessageFull));
 	}
 
 	@Test
-	public void testV3MessageToSplit() throws IOException {
+    void testNumFragmentsTooLimited() {
+		Session session = createSessionMock(POLICY_V3, 0, 0);
+		FragmenterInstructions instructions = new FragmenterInstructions(2, 100);
+		OtrFragmenter fragmenter = new OtrFragmenter(session, host(instructions));
+		assertThrows(IOException.class, () -> fragmenter.fragment(specV3MessageFull));
+	}
+
+	@Test
+    void testV3MessageToSplit() throws IOException {
 		final Session session = createSessionMock(POLICY_V3, 0x5a73a599, 0x27e31597);
 		final FragmenterInstructions instructions = new FragmenterInstructions(1000, 199);
 		final OtrEngineHost host = host(instructions);
 		
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
 		String[] msg = fragmenter.fragment(specV3MessageFull);
-		Assert.assertArrayEquals(specV3MessageParts199, msg);
+		Assertions.assertArrayEquals(specV3MessageParts199, msg);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
 	@Test
-	public void testV2MessageToSplit() throws IOException {
+    void testV2MessageToSplit() throws IOException {
 		final Session session = createSessionMock(POLICY_V2, 0, 0);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, 318);
 		final OtrEngineHost host = host(instructions);
 		
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
 		String[] msg = fragmenter.fragment(specV2MessageFull);
-		Assert.assertArrayEquals(specV2MessageParts318, msg);
+		Assertions.assertArrayEquals(specV2MessageParts318, msg);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 
-	@Test(expected = UnsupportedOperationException.class)
-	public void testV1ComputeHeaderSize() throws IOException {
+	@Test
+    void testV1ComputeHeaderSize() {
 		Session session = createSessionMock(POLICY_V1, 0, 0);
 		FragmenterInstructions instructions = new FragmenterInstructions(-1, 310);
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host(instructions));
-		fragmenter.numberOfFragments(specV2MessageFull);
-	}
-
-	@Test(expected = UnsupportedOperationException.class)
-	public void testV1MessageToSplit() throws IOException {
-		Session session = createSessionMock(POLICY_V1, 0, 0);
-		FragmenterInstructions instructions = new FragmenterInstructions(-1, 310);
-		OtrFragmenter fragmenter = new OtrFragmenter(session, host(instructions));
-		fragmenter.fragment(specV2MessageFull);
+		assertThrows(UnsupportedOperationException.class, () -> fragmenter.numberOfFragments(specV2MessageFull));
 	}
 
 	@Test
-	public void testEnsureV3WhenMultipleVersionsAllowed() throws IOException {
+    void testV1MessageToSplit() {
+		Session session = createSessionMock(POLICY_V1, 0, 0);
+		FragmenterInstructions instructions = new FragmenterInstructions(-1, 310);
+		OtrFragmenter fragmenter = new OtrFragmenter(session, host(instructions));
+		assertThrows(UnsupportedOperationException.class, () -> fragmenter.fragment(specV2MessageFull));
+	}
+
+	@Test
+    void testEnsureV3WhenMultipleVersionsAllowed() throws IOException {
 		final Session session = createSessionMock(POLICY_V23, 0x5a73a599, 0x27e31597);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, 199);
 		final OtrEngineHost host = host(instructions);
 		
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host);
 		String[] msg = fragmenter.fragment(specV3MessageFull);
-		Assert.assertArrayEquals(specV3MessageParts199, msg);
+		Assertions.assertArrayEquals(specV3MessageParts199, msg);
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 	
-	@Test(expected = IOException.class)
-	public void testExceedProtocolMaximumNumberOfFragments() throws IOException {
+	@Test
+    void testExceedProtocolMaximumNumberOfFragments() {
 		final String veryLongString = new String(new char[65537]).replace('\0', 'a');
 		Session session = createSessionMock(POLICY_V3, 0x5a73a599, 0x27e31597);
 		FragmenterInstructions instructions = new FragmenterInstructions(-1,
 				OtrFragmenter.computeHeaderV3Size() + 1);
 		OtrFragmenter fragmenter = new OtrFragmenter(session, host(instructions));
-		fragmenter.fragment(veryLongString);
+		assertThrows(IOException.class, () -> fragmenter.fragment(veryLongString));
 	}
 	
 	@Test
-	public void testFragmentPatternsV3() throws IOException {		
+    void testFragmentPatternsV3() throws IOException {
 		final Pattern OTRv3_FRAGMENT_PATTERN = Pattern.compile("^\\?OTR\\|[0-9abcdef]{8}\\|[0-9abcdef]{8},\\d{5},\\d{5},[a-zA-Z0-9\\+/=\\?:]+,$");
-		final String payload = Base64.getEncoder().encodeToString(RandomStringUtils.random(1700).getBytes(StandardCharsets.UTF_8));
+		final String payload = Base64.getEncoder().encodeToString(RandomStringUtils.secure().next(1700).getBytes(StandardCharsets.UTF_8));
 		final Session session = createSessionMock(POLICY_V3, 0x0a73a599, 0x00000007);
 		final FragmenterInstructions instructions = new FragmenterInstructions(
 				-1, 150);
@@ -515,19 +517,19 @@ public class OtrFragmenterTest {
 		String[] msg = fragmenter.fragment(payload);
 		int count = 1;
 		for (String part : msg) {
-			Assert.assertTrue(OTRv3_FRAGMENT_PATTERN.matcher(part).matches());
+			Assertions.assertTrue(OTRv3_FRAGMENT_PATTERN.matcher(part).matches());
 			// Test monotonic increase of part numbers ...
 			int partNumber = Integer.parseInt(part.substring(23, 28), 10);
-			Assert.assertEquals(count, partNumber);
+			Assertions.assertEquals(count, partNumber);
 			count++;
 		}
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));
 	}
 	
 	@Test
-	public void testFragmentPatternsV2() throws IOException {		
+    void testFragmentPatternsV2() throws IOException {
 		final Pattern OTRv2_FRAGMENT_PATTERN = Pattern.compile("^\\?OTR,\\d{1,5},\\d{1,5},[a-zA-Z0-9\\+/=\\?:]+,$");
-		final String payload = Base64.getEncoder().encodeToString(RandomStringUtils.random(700).getBytes(StandardCharsets.UTF_8));
+		final String payload = Base64.getEncoder().encodeToString(RandomStringUtils.secure().next(700).getBytes(StandardCharsets.UTF_8));
 		final Session session = createSessionMock(POLICY_V2, 0, 0);
 		final FragmenterInstructions instructions = new FragmenterInstructions(-1, 150);
 		final OtrEngineHost host = host(instructions);
@@ -536,11 +538,11 @@ public class OtrFragmenterTest {
 		String[] msg = fragmenter.fragment(payload);
 		int count = 1;
 		for (String part : msg) {
-			Assert.assertTrue(OTRv2_FRAGMENT_PATTERN.matcher(part).matches());
+			Assertions.assertTrue(OTRv2_FRAGMENT_PATTERN.matcher(part).matches());
 			// Test monotonic increase of part numbers ...
 			String temp = part.substring(5, 11);
 			int partNumber = Integer.parseInt(temp.substring(0, temp.indexOf(',')), 10);
-			Assert.assertEquals(count, partNumber);
+			Assertions.assertEquals(count, partNumber);
 			count++;
 		}
 		Mockito.verify(host, Mockito.times(1)).getFragmenterInstructions(Mockito.nullable(SessionID.class));

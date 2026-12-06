@@ -15,23 +15,22 @@
  */
 package net.java.otr4j.io;
 
-import static org.junit.Assert.assertArrayEquals;
+import net.java.otr4j.crypto.OtrCryptoEngineImpl;
+import net.java.otr4j.io.messages.DHKeyMessage;
+import net.java.otr4j.io.messages.RevealSignatureMessage;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
+import javax.crypto.interfaces.DHPublicKey;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.math.BigInteger;
 import java.security.KeyPair;
 
-import javax.crypto.interfaces.DHPublicKey;
-
-import net.java.otr4j.crypto.OtrCryptoEngineImpl;
-import net.java.otr4j.io.messages.DHKeyMessage;
-import net.java.otr4j.io.messages.RevealSignatureMessage;
-
 /**
  * @author George Politis
  */
-public class IOTest extends junit.framework.TestCase {
+class IOTest {
 
 	public interface EncodedMessageTextSample {
 
@@ -56,7 +55,8 @@ public class IOTest extends junit.framework.TestCase {
 		public static final String PlainText_UTF8 = "Αυτό είναι απλό UTF-8 κείμενο!";
 	}
 
-	public void testIOShort() throws Exception {
+    @Test
+    void testIOShort() throws Exception {
 		int source = 10;
 
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -69,10 +69,11 @@ public class IOTest extends junit.framework.TestCase {
 		OtrInputStream ois = new OtrInputStream(bin);
 		int result = ois.readShort();
 
-		assertEquals(source, result);
+		Assertions.assertEquals(source, result);
 	}
 
-	public void testIOData() throws Exception {
+    @Test
+    void testIOData() throws Exception {
 		byte[] source = new byte[] { 1, 1, 1, 1 };
 
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -85,10 +86,11 @@ public class IOTest extends junit.framework.TestCase {
 		OtrInputStream ois = new OtrInputStream(bin);
 		byte[] result = ois.readData();
 
-		assertArrayEquals(source, result);
+		Assertions.assertArrayEquals(source, result);
 	}
 
-	public void testIOBigInt() throws Exception {
+    @Test
+    void testIOBigInt() throws Exception {
 
 		KeyPair pair = new OtrCryptoEngineImpl().generateDHKeyPair();
 		BigInteger source = ((DHPublicKey) pair.getPublic()).getY();
@@ -103,10 +105,11 @@ public class IOTest extends junit.framework.TestCase {
 		OtrInputStream ois = new OtrInputStream(bin);
 		BigInteger result = ois.readBigInt();
 
-		assertEquals(0, source.compareTo(result));
+		Assertions.assertEquals(0, source.compareTo(result));
 	}
 
-	public void testIODHPublicKey() throws Exception {
+    @Test
+    void testIODHPublicKey() throws Exception {
 		KeyPair pair = new OtrCryptoEngineImpl().generateDHKeyPair();
 
 		DHPublicKey source = (DHPublicKey) pair.getPublic();
@@ -121,10 +124,11 @@ public class IOTest extends junit.framework.TestCase {
 		OtrInputStream ois = new OtrInputStream(bin);
 		DHPublicKey result = ois.readDHPublicKey();
 
-		assertEquals(0, source.getY().compareTo(result.getY()));
+		Assertions.assertEquals(0, source.getY().compareTo(result.getY()));
 	}
 
-	public void testIODHKeyMessage() throws Exception {
+    @Test
+    void testIODHKeyMessage() throws Exception {
 		KeyPair pair = new OtrCryptoEngineImpl().generateDHKeyPair();
 
 		DHKeyMessage source = new DHKeyMessage(0, (DHPublicKey) pair
@@ -134,10 +138,11 @@ public class IOTest extends junit.framework.TestCase {
 		DHKeyMessage result = (DHKeyMessage) SerializationUtils
 				.toMessage(base64);
 
-		assertEquals(source, result);
+		Assertions.assertEquals(source, result);
 	}
 
-	public void testIORevealSignature() throws Exception {
+    @Test
+    void testIORevealSignature() throws Exception {
 		int protocolVersion = 1;
 		byte[] xEncrypted = new byte[] { 1, 2, 3, 4 };
 		byte[] xEncryptedMAC = new byte[SerializationConstants.TYPE_LEN_MAC];
@@ -153,6 +158,6 @@ public class IOTest extends junit.framework.TestCase {
 		RevealSignatureMessage result = (RevealSignatureMessage) SerializationUtils
 				.toMessage(base64);
 
-		assertEquals(source, result);
+		Assertions.assertEquals(source, result);
 	}
 }

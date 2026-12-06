@@ -1,63 +1,65 @@
 package net.java.otr4j.crypto;
 
+import org.junit.jupiter.api.Test;
+
 import java.math.BigInteger;
-import org.junit.Test;
-import static org.junit.Assert.*;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests for Socialist Millionaire Protocol.
  *
  * @author Danny van Heumen
  */
-public class SMTest {
-
+class SMTest {
     @Test
-    public void testCheckGroupElemValid() throws SM.SMException {
+    void testCheckGroupElemValid() {
         assertFalse(SM.checkGroupElem(BigInteger.TEN));
     }
 
     @Test
-    public void testCheckGroupElemJustValidLowerBound() throws SM.SMException {
-        assertFalse(SM.checkGroupElem(BigInteger.valueOf(2l)));
+    void testCheckGroupElemJustValidLowerBound() {
+        assertFalse(SM.checkGroupElem(BigInteger.valueOf(2L)));
     }
 
     @Test
-    public void testCheckGroupElemTooSmall() throws SM.SMException {
+    void testCheckGroupElemTooSmall() {
         assertTrue(SM.checkGroupElem(BigInteger.ONE));
     }
 
     @Test
-    public void testCheckGroupElemJustValidUpperBound() throws SM.SMException {
+    void testCheckGroupElemJustValidUpperBound() {
         assertFalse(SM.checkGroupElem(SM.MODULUS_MINUS_2));
     }
 
     @Test
-    public void testCheckGroupElemTooLarge() throws SM.SMException {
+    void testCheckGroupElemTooLarge() {
         assertTrue(SM.checkGroupElem(SM.MODULUS_MINUS_2.add(BigInteger.ONE)));
     }
 
     @Test
-    public void testCheckExponValid() throws SM.SMException {
+    void testCheckExponValid() {
         assertFalse(SM.checkExpon(BigInteger.TEN));
     }
 
     @Test
-    public void testCheckExponJustValidLowerBound() throws SM.SMException {
+    void testCheckExponJustValidLowerBound() {
         assertFalse(SM.checkExpon(BigInteger.ONE));
     }
 
     @Test
-    public void testCheckExponTooSmall() throws SM.SMException {
+    void testCheckExponTooSmall() {
         assertTrue(SM.checkExpon(BigInteger.ZERO));
     }
 
     @Test
-    public void testCheckExponJustValidUpperBound() throws SM.SMException {
+    void testCheckExponJustValidUpperBound() {
         assertFalse(SM.checkExpon(SM.ORDER_S.subtract(BigInteger.ONE)));
     }
 
     @Test
-    public void testCheckExponTooLarge() throws SM.SMException {
+    void testCheckExponTooLarge() {
         assertTrue(SM.checkExpon(SM.ORDER_S));
     }
 }
