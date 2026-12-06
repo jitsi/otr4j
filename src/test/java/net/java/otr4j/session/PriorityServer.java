@@ -23,9 +23,9 @@ import java.util.Map;
 /**
  * @author George Politis
  */
-public class PriorityServer implements Server {
+class PriorityServer implements Server {
 
-	private final Map<String, Connection> clients = new HashMap<String, Connection>();
+	private final Map<String, Connection> clients = new HashMap<>();
 	private int conCount;
 
 	public void send(Connection sender, String recipient, String msg) throws OtrException {

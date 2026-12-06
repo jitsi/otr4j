@@ -26,8 +26,6 @@ public final class SessionID {
 	private final String protocolName;
 
 	public static final SessionID EMPTY = new SessionID(null, null, null);
-	/** @deprecated use {@link #EMPTY} instead */
-	public static final SessionID Empty = EMPTY;
 
 	public SessionID(String accountID, String userID, String protocolName) {
 		this.accountID = accountID;

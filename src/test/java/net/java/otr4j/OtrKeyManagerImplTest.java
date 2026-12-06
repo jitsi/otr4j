@@ -16,20 +16,24 @@
 package net.java.otr4j;
 
 import net.java.otr4j.session.SessionID;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * @author George Politis
  */
-public class OtrKeyManagerImplTest extends junit.framework.TestCase {
+class OtrKeyManagerImplTest {
 
-	private SessionID aliceSessionID = new SessionID("Alice@Wonderland",
+	private final SessionID aliceSessionID = new SessionID("Alice@Wonderland",
 			"Bob@Wonderland", "Scytale");
 
-	public void test() throws Exception {
+    @Test
+    void test() throws Exception {
 		OtrKeyManager keyManager = new OtrKeyManagerImpl("otr.properties");
 		keyManager.generateLocalKeyPair(aliceSessionID);
 
 		keyManager.verify(aliceSessionID);
-		assert (keyManager.isVerified(aliceSessionID));
+		assertTrue(keyManager.isVerified(aliceSessionID));
 	}
 }

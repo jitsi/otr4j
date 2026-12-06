@@ -20,7 +20,7 @@ import net.java.otr4j.OtrException;
 /**
  * @author George Politis
  */
-public interface Server {
+interface Server {
 	void send(Connection sender, String recipient, String msg) throws OtrException;
 
 	Connection connect(DummyClient client);
