@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> This is project is mostly unmaintained.
+> You might be better off using the newer fork https://github.com/otr4j/otr4j.
+
 ## Synopsis
 
 otr4j is an implementation of the [OTR (Off The Record) protocol][1]
@@ -23,7 +27,7 @@ update your settings!
 <dependency>
     <groupId>org.jitsi</groupId>
     <artifactId>org.otr4j</artifactId>
-    <version>0.23</version>
+    <version>0.24</version>
 </dependency>
 ```
 
@@ -42,3 +46,21 @@ Want to hack on otr4j? Awesome! Here are the guidelines we'd like you to follow:
   [OTRv3]: https://otr.cypherpunks.ca/Protocol-v3-4.0.0.html
   [bca]: https://jitsi.org/Documentation/CommitAccess
 
+## Thanks
+Here I'd like to thank the people that have added features to otr4j or have
+otherwise been involved with the project.
+
+- [devrandom][] from [the Guardian project][chatsecure] : ported SMP support from
+  java-otr to otr4j.
+- [a-iv][] moved the project to github and did various fixes.
+- [mdzhigarov][] added OTRv3 support
+- [tribut][] Implemented OTR fragmentation support for incoming messages and fixed some typos
+- [cobratbq][] Implemented OTR fragmentation support for outgoing messages
+
+  [devrandom]: https://github.com/devrandom/
+  [a-iv]: https://github.com/a-iv/
+  [chatsecure]: https://guardianproject.info/apps/chatsecure/
+  [xabber]: http://www.xabber.org/
+  [mdzhigarov]: https://github.com/mdzhigarov/
+  [tribut]: https://github.com/tribut/
+  [cobratbq]: https://github.com/cobratbq/

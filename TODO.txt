@@ -1,3 +1,0 @@
-Merging:
-- Update licenses for remaining files necessary, after aligning with authors.
-- ...
