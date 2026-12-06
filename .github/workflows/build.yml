@@ -73,8 +73,8 @@ jobs:
 
       - name: Release to Maven Central
         env:
-          SONATYPE_USER: ${{ secrets.SONATYPE_USER }}
-          SONATYPE_PW: ${{ secrets.SONATYPE_PW }}
+          SONATYPE_USER: ${{ secrets.SONATYPE_USER_2 }}
+          SONATYPE_PW: ${{ secrets.SONATYPE_PW_2 }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PW }}
         run: |
           cat <(echo -e "${{ secrets.GPG_KEY }}") | gpg --batch --import
