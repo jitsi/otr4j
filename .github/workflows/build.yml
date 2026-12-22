@@ -8,6 +8,10 @@ on:
     branches:
       - master
 
+env:
+  # Also sync each release to Maven Central. otr4j must be on Maven Central.
+  CENTRAL: 'true'
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -42,15 +46,20 @@ jobs:
       - name: Build
         run: mvn -B verify javadoc:javadoc
 
+  # Publishes only a commit whose pom.xml has a release version (not
+  # -SNAPSHOT). A release is a commit that sets the version, for example
+  # "Release v0.24".
   release:
-    if: github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     needs: test
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          persist-credentials: false  # v7.0.1
+          persist-credentials: false
 
       - name: Set up JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
@@ -59,9 +68,6 @@ jobs:
           architecture: 'x64'
           distribution: temurin
           cache: maven
-          server-id: central
-          server-username-env-var: SONATYPE_USER
-          server-password-env-var: SONATYPE_PW
 
       - name: Cache local Maven repository
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
@@ -71,17 +77,55 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
-      - name: Release to Maven Central
+      - name: Check the version
+        id: version
+        run: |
+          VERSION=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "Version: $VERSION"
+          if [[ "$VERSION" == *-SNAPSHOT ]]; then
+            echo "A -SNAPSHOT version. Nothing to publish."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and sign the release into a staging folder
+        if: steps.version.outputs.release == 'true'
         env:
-          SONATYPE_USER: ${{ secrets.SONATYPE_USER_2 }}
-          SONATYPE_PW: ${{ secrets.SONATYPE_PW_2 }}
+          GPG_KEY: ${{ secrets.GPG_KEY }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PW }}
         run: |
-          cat <(echo -e "${{ secrets.GPG_KEY }}") | gpg --batch --import
+          echo -e "$GPG_KEY" | gpg --batch --import
           gpg --list-secret-keys --keyid-format LONG
           mvn \
             --no-transfer-progress \
             --batch-mode \
             -DperformRelease=true \
             -DskipTests \
+            -DaltDeploymentRepository=staging::file://${{ runner.temp }}/staging \
             deploy
+
+      # A sparse checkout of the action and its tools. A call by
+      # jitsi/jitsi-maven-repository/...@<sha> downloads the whole repository.
+      - name: Checkout the publish action
+        if: steps.version.outputs.release == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: jitsi/jitsi-maven-repository
+          ref: 45c5c7cb1402fdd5847d55a7e5da9ec1c03e6928
+          path: jitsi-maven-repository
+          filter: blob:none
+          sparse-checkout: |
+            /tools/
+            /.github/actions/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Publish to jitsi-maven-repository
+        if: steps.version.outputs.release == 'true'
+        uses: ./jitsi-maven-repository/.github/actions/publish
+        with:
+          staging-dir: ${{ runner.temp }}/staging
+          central: ${{ env.CENTRAL }}
+          client-id: ${{ vars.JMR_PUBLISH_CLIENT_ID }}
+          private-key: ${{ secrets.JMR_PUBLISH_PRIVATE_KEY }}
